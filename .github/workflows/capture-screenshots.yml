@@ -1,0 +1,58 @@
+name: Capture project screenshots
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'screenshots/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build HireSense
+        if: ${{ github.event.repository.name == 'hiresense' }}
+        run: |
+          npm install
+          npm run build
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Start project server
+        run: |
+          if [ "${{ github.event.repository.name }}" = "hiresense" ]; then
+            npm start > /tmp/project.log 2>&1 &
+            URL=http://127.0.0.1:4000
+          else
+            python3 -m http.server 4173 --bind 127.0.0.1 --directory . > /tmp/project.log 2>&1 &
+            URL=http://127.0.0.1:4173
+          fi
+          echo "SCREENSHOT_URL=$URL" >> "$GITHUB_ENV"
+          for i in $(seq 1 40); do
+            if curl -fsS "$URL/" >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/project.log
+          exit 1
+      - name: Capture desktop and mobile views
+        run: node scripts/capture-screenshots.mjs
+        env:
+          SCREENSHOT_URL: ${{ env.SCREENSHOT_URL }}
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/desktop.png screenshots/mobile.png
+          git diff --cached --quiet || git commit -m "Add automated desktop and mobile screenshots"
+          git push

@@ -8,7 +8,11 @@ A responsive student productivity dashboard built with **HTML, CSS and vanilla J
 
 > A portfolio project exploring practical front-end development, state management, accessible interactions and responsive UI design.
 
-## Preview
+## Live demo
+
+[Open StudyOS](https://dolekarrashi-tech.github.io/studyos/)
+
+## Run locally
 
 Open `index.html` in a browser. No build step, package manager or API key is required.
 

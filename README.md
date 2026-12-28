@@ -1,5 +1,9 @@
 # StudyOS — Your semester, in focus.
 
+![Desktop preview](screenshots/desktop.png)
+
+[View mobile preview](screenshots/mobile.png)
+
 A responsive student productivity dashboard built with **HTML, CSS and vanilla JavaScript**. StudyOS brings semester planning, subject progress, focus sessions and quick notes into one calm workspace.
 
 > A portfolio project exploring practical front-end development, state management, accessible interactions and responsive UI design.
